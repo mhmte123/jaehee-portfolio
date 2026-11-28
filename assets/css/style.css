@@ -1854,6 +1854,11 @@ body.swarm-demo-active .swarm-build-target.swarm-built {
   transition: transform 0.5s var(--ease);
 }
 
+.gallery-item[data-category="detail"] img {
+  max-height: none;
+  object-fit: contain;
+}
+
 .gallery-item:hover img {
   transform: scale(1.03);
 }
@@ -2411,8 +2416,20 @@ body.swarm-demo-active .swarm-build-target.swarm-built {
   font-size: 1.1rem;
   color: var(--fg2);
   line-height: 1.7;
-  max-width: 600px;
+  max-width: none;
   margin-bottom: 3rem;
+}
+
+@media (min-width: 1025px) {
+  .cs-title {
+    font-size: clamp(2.5rem, 4vw, 5rem);
+    white-space: nowrap;
+  }
+
+  .cs-subtitle {
+    font-size: clamp(0.55rem, 0.94vw, 0.9rem);
+    white-space: nowrap;
+  }
 }
 
 .cs-link-btn {

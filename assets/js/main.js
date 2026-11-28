@@ -607,7 +607,8 @@ function buildGallery() {
       ph.textContent = item.title;
       el.insertBefore(ph, el.firstChild);
     };
-    img.src = getGalleryThumbnail(item.src);
+    // 상세페이지는 상단만 잘라 만든 썸네일 대신 원본 전체를 표시한다.
+    img.src = item.category === 'detail' ? item.src.normalize('NFC') : getGalleryThumbnail(item.src);
 
     const overlay = document.createElement('div');
     overlay.className = 'gallery-item-overlay';
@@ -651,7 +652,17 @@ function layoutGalleryColumns({ packVisible = false } = {}) {
   container.replaceChildren(...columns);
   const visibleItems = packVisible ? items.filter(item => !item.classList.contains('hidden')) : items;
   const hiddenItems = packVisible ? items.filter(item => item.classList.contains('hidden')) : [];
-  visibleItems.forEach((item, index) => columns[index % columnCount].appendChild(item));
+  // 이미지 비율을 기준으로 현재 가장 짧은 열에 다음 카드를 배치한다.
+  const columnWidth = (container.clientWidth - (columnCount - 1) * 16) / columnCount;
+  const heights = Array(columnCount).fill(0);
+  visibleItems.forEach(item => {
+    const img = item.querySelector('img');
+    const imageHeight = img?.naturalWidth ? columnWidth * img.naturalHeight / img.naturalWidth : columnWidth;
+    const cardHeight = item.dataset.category === 'detail' ? imageHeight : Math.min(imageHeight, 480);
+    const shortest = heights.indexOf(Math.min(...heights));
+    columns[shortest].appendChild(item);
+    heights[shortest] += cardHeight + 16;
+  });
   hiddenItems.forEach((item, index) => columns[index % columnCount].appendChild(item));
 }
 
@@ -703,9 +714,10 @@ function initGalleryReveal() {
   const sectionObserver = new IntersectionObserver(entries => {
     if (!entries.some(entry => entry.isIntersecting) || galleryRevealStarted) return;
     galleryRevealStarted = true;
+    layoutGalleryColumns({ packVisible: true });
     observeGalleryItems([...document.querySelectorAll('.gallery-item:not(.hidden):not(.page-hidden)')]);
     sectionObserver.disconnect();
-  }, { threshold: 0.05 });
+  }, { threshold: 0, rootMargin: '600px 0px' });
   sectionObserver.observe(section);
 }
 
@@ -779,6 +791,9 @@ function initProjectTrackDrag() {
   let hasDragged = false;
   let suppressClickUntil = 0;
 
+  // 링크와 이미지의 브라우저 기본 드래그가 가로 스크롤을 가로채지 않게 한다.
+  track.addEventListener('dragstart', event => event.preventDefault());
+
   track.addEventListener('pointerdown', event => {
     if (event.pointerType !== 'mouse' || event.button !== 0) return;
     pointerId = event.pointerId;
@@ -808,8 +823,8 @@ function initProjectTrackDrag() {
     pointerId = undefined;
     track.classList.remove('is-dragging');
   };
-  track.addEventListener('pointerup', endDrag);
-  track.addEventListener('pointercancel', endDrag);
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
   track.addEventListener('click', event => {
     if (Date.now() < suppressClickUntil) {
       event.preventDefault();
@@ -910,14 +925,14 @@ function initGalleryModal() {
       if (token !== imageLoadToken) return;
       modalImg.style.opacity = '0';
       modalImg.style.transform = 'scale(0.985)';
-      modalImg.src = item.src;
+      modalImg.src = item.src.normalize('NFC');
       modalImg.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
       requestAnimationFrame(() => {
         modalImg.style.opacity = '1';
         modalImg.style.transform = 'scale(1)';
       });
     };
-    fullImage.src = item.src;
+    fullImage.src = item.src.normalize('NFC');
     modalTitle.textContent = item.title;
     modalDesc.textContent = item.desc;
     prevBtn.disabled = index === 0;
