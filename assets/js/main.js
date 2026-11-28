@@ -607,8 +607,10 @@ function buildGallery() {
       ph.textContent = item.title;
       el.insertBefore(ph, el.firstChild);
     };
-    // 상세페이지는 상단만 잘라 만든 썸네일 대신 원본 전체를 표시한다.
-    img.src = item.category === 'detail' ? item.src.normalize('NFC') : getGalleryThumbnail(item.src);
+    // 상세페이지 전체를 담은 경량 미리보기를 표시하고 원본은 상세 보기에서 불러온다.
+    img.src = item.category === 'detail'
+      ? `assets/images/graphic/thumbs/detail-full/${item.src.split('/').pop().normalize('NFC')}.jpg`
+      : getGalleryThumbnail(item.src);
 
     const overlay = document.createElement('div');
     overlay.className = 'gallery-item-overlay';
