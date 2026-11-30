@@ -660,7 +660,7 @@ function layoutGalleryColumns({ packVisible = false } = {}) {
   visibleItems.forEach(item => {
     const img = item.querySelector('img');
     const imageHeight = img?.naturalWidth ? columnWidth * img.naturalHeight / img.naturalWidth : columnWidth;
-    const cardHeight = item.dataset.category === 'detail' ? imageHeight : Math.min(imageHeight, 480);
+    const cardHeight = Math.min(imageHeight, 480);
     const shortest = heights.indexOf(Math.min(...heights));
     columns[shortest].appendChild(item);
     heights[shortest] += cardHeight + 16;
